@@ -19,6 +19,7 @@
 [📘 دليل تثبيت التطبيق (PDF)](https://github.com/AMAR223135/maaALManbaa/releases/download/maalmakta/default.pdf)
 
 ## 🖼️ تعليمات البرنامج
+
 ![تعليمات البرنامج](https://github.com/AMAR223135/maaALManbaa/releases/download/maalmakta/default.png)
 
 ---
