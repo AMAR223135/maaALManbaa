@@ -27,7 +27,6 @@
 
 - الإصدار: v1.0
 - النظام: Android
-[زيارة صفحة الإصدارات](https://github.com/AMAR223135/maaALManbaa/releases/tag/maalmakta)
 
 ---
 
