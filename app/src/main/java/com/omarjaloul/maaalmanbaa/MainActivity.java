@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     static final String PREF = "cycle_settings";
     static final long DEFAULT_START = new GregorianCalendar(2026, Calendar.NOVEMBER, 17, 3, 30).getTimeInMillis();
     static final long DEFAULT_DURATION = 3L*24*60*60*1000 + 6L*60*60*1000 + 30L*60*1000;
-    TextView nextDay, nextDate, nextTime, countdown, startText, durationText;
+    TextView nextDay, nextDate, nextTime, previousDay, previousDate, previousTime, countdown, startText, durationText;
     EditText daysInput, hoursInput, minutesInput;
     long startMillis, durationMillis;
     final SimpleDateFormat dateFmt = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
@@ -52,6 +52,22 @@ final SimpleDateFormat dayFmt = new SimpleDateFormat("EEEE", new Locale("ar"));
         nextDate=text("—",20,Color.DKGRAY,true); hero.addView(nextDate,lp(-1,38));
         nextTime=text("—",25,Color.rgb(5,61,111),true); hero.addView(nextTime,lp(-1,44));
         countdown=text("",15,Color.GRAY,false); hero.addView(countdown,lp(-1,32)); root.addView(hero,lp(-1,-2));
+
+        // عرض الدور السابق مباشرة قبل الدور القادم بلون باهت
+        TextView previousLabel=text("الدور السابق",15,Color.rgb(145,158,168),true);
+        previousLabel.setPadding(0,dp(12),0,dp(5));
+        root.addView(previousLabel,lp(-1,32));
+        LinearLayout previousCard=column();
+        previousCard.setPadding(dp(10),dp(10),dp(10),dp(10));
+        previousCard.setBackground(round(Color.rgb(247,250,252),16));
+        previousDay=text("—",21,Color.rgb(150,163,173),true);
+        previousCard.addView(previousDay,lp(-1,38));
+        previousDate=text("—",16,Color.rgb(164,175,183),true);
+        previousCard.addView(previousDate,lp(-1,30));
+        previousTime=text("—",19,Color.rgb(150,163,173),true);
+        previousCard.addView(previousTime,lp(-1,34));
+        previousCard.setAlpha(0.88f);
+        root.addView(previousCard,lp(-1,-2));
         TextView settings=text("إعدادات الدورة",19,Color.rgb(5,61,111),true); settings.setPadding(0,dp(15),0,dp(8)); root.addView(settings,lp(-1,42));
         startText=text("بداية الدورة: —",16,Color.DKGRAY,true); root.addView(startText,lp(-1,40));
         Button startBtn=new Button(this); startBtn.setText("تغيير تاريخ ووقت البداية"); startBtn.setOnClickListener(v->pickStart()); root.addView(startBtn,lp(-1,52));
@@ -60,7 +76,7 @@ final SimpleDateFormat dayFmt = new SimpleDateFormat("EEEE", new Locale("ar"));
         daysInput=field("3"); hoursInput=field("6"); minutesInput=field("30");
         addField(fields,daysInput,"أيام"); addField(fields,hoursInput,"ساعات"); addField(fields,minutesInput,"دقائق"); root.addView(fields,lp(-1,80));
         Button save=new Button(this); save.setText("حفظ مدة الدورة وتحديث الإشعار"); save.setOnClickListener(v->saveDuration()); root.addView(save,lp(-1,54));
-        TextView note=text("سيصلك إشعار قبل الدور القادم بـ 20 دقيقة",14,Color.rgb(38,91,126),false); note.setPadding(0,dp(10),0,dp(10)); root.addView(note,lp(-1,42));
+        TextView note=text("سيصلك منبّه قبل الدور القادم بـ 15 دقيقة",14,Color.rgb(38,91,126),false); note.setPadding(0,dp(10),0,dp(10)); root.addView(note,lp(-1,42));
         TextView dev=text("تطوير وبرمجة: بوضياف عمر جلول",13,Color.GRAY,false); root.addView(dev,lp(-1,36));
         scroll.addView(root); setContentView(scroll);
     }
@@ -82,8 +98,28 @@ EditText field(String value){
     void pickStart(){Calendar c=Calendar.getInstance();c.setTimeInMillis(startMillis);new DatePickerDialog(this,(view,y,m,d)->{Calendar chosen=Calendar.getInstance();chosen.set(y,m,d);Calendar old=Calendar.getInstance();old.setTimeInMillis(startMillis);new TimePickerDialog(this,(tv,h,min)->{chosen.set(Calendar.HOUR_OF_DAY,h);chosen.set(Calendar.MINUTE,min);chosen.set(Calendar.SECOND,0);startMillis=chosen.getTimeInMillis();getSharedPreferences(PREF,0).edit().putLong("start",startMillis).apply();refresh();},old.get(Calendar.HOUR_OF_DAY),old.get(Calendar.MINUTE),false).show();},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show();}
     void saveDuration(){try{long d=Long.parseLong(daysInput.getText().toString().trim());long h=Long.parseLong(hoursInput.getText().toString().trim());long m=Long.parseLong(minutesInput.getText().toString().trim());if(d<0||h<0||h>23||m<0||m>59||(d==0&&h==0&&m==0)){throw new Exception();}durationMillis=d*86400000L+h*3600000L+m*60000L;getSharedPreferences(PREF,0).edit().putLong("duration",durationMillis).apply();refresh();Toast.makeText(this,"تم حفظ مدة الدورة",Toast.LENGTH_SHORT).show();}catch(Exception ex){Toast.makeText(this,"أدخل مدة صحيحة: الساعات 0-23 والدقائق 0-59",Toast.LENGTH_LONG).show();}}
     long nextCycle(){long now=System.currentTimeMillis();if(now<startMillis)return startMillis;if(durationMillis<=0)return startMillis;long n=(now-startMillis)/durationMillis+1;return startMillis+n*durationMillis;}
-    void refresh(){long next=nextCycle();nextDay.setText(dayFmt.format(new Date(next)));nextDate.setText(dateFmt.format(new Date(next)));nextTime.setText(timeFmt.format(new Date(next)));long remain=next-System.currentTimeMillis();long totalM=Math.max(0,remain/60000);countdown.setText("متبقٍ: "+(totalM/1440)+" يوم، "+((totalM%1440)/60)+" ساعة، "+(totalM%60)+" دقيقة");startText.setText("بداية الدورة: "+dayFmt.format(new Date(startMillis))+" "+dateFmt.format(new Date(startMillis))+" - "+timeFmt.format(new Date(startMillis)));daysInput.setText(String.valueOf(durationMillis/86400000L));hoursInput.setText(String.valueOf((durationMillis%86400000L)/3600000L));minutesInput.setText(String.valueOf((durationMillis%3600000L)/60000L));schedule(next);}
-    void schedule(long next){long trigger=next-20*60*1000L;if(trigger<=System.currentTimeMillis())return;AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);Intent i=new Intent(this,CycleAlarmReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(this,1001,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));}catch(Exception ignored){}return;}if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,trigger,pi);else am.setExact(AlarmManager.RTC_WAKEUP,trigger,pi);}
+    void refresh(){
+        long next=nextCycle();
+        long previous=next-durationMillis;
+
+        nextDay.setText(dayFmt.format(new Date(next)));
+        nextDate.setText(dateFmt.format(new Date(next)));
+        nextTime.setText(timeFmt.format(new Date(next)));
+
+        previousDay.setText(dayFmt.format(new Date(previous)));
+        previousDate.setText(dateFmt.format(new Date(previous)));
+        previousTime.setText(timeFmt.format(new Date(previous)));
+
+        long remain=next-System.currentTimeMillis();
+        long totalM=Math.max(0,remain/60000);
+        countdown.setText("متبقٍ: "+(totalM/1440)+" يوم، "+((totalM%1440)/60)+" ساعة، "+(totalM%60)+" دقيقة");
+        startText.setText("بداية الدورة: "+dayFmt.format(new Date(startMillis))+" "+dateFmt.format(new Date(startMillis))+" - "+timeFmt.format(new Date(startMillis)));
+        daysInput.setText(String.valueOf(durationMillis/86400000L));
+        hoursInput.setText(String.valueOf((durationMillis%86400000L)/3600000L));
+        minutesInput.setText(String.valueOf((durationMillis%3600000L)/60000L));
+        schedule(next);
+    }
+    void schedule(long next){long trigger=next-15*60*1000L;if(trigger<=System.currentTimeMillis())return;AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);Intent i=new Intent(this,CycleAlarmReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(this,1001,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));}catch(Exception ignored){}return;}if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,trigger,pi);else am.setExact(AlarmManager.RTC_WAKEUP,trigger,pi);}
     @Override protected void onResume(){super.onResume();if(startMillis>0&&durationMillis>0&&Build.VERSION.SDK_INT>=31){AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);if(am.canScheduleExactAlarms())schedule(nextCycle());}}
     void askNotificationPermission(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},12);}
 }
