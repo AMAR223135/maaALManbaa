@@ -119,7 +119,46 @@ EditText field(String value){
         minutesInput.setText(String.valueOf((durationMillis%3600000L)/60000L));
         schedule(next);
     }
-    void schedule(long next){long trigger=next-15*60*1000L;if(trigger<=System.currentTimeMillis())return;AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);Intent i=new Intent(this,CycleAlarmReceiver.class);PendingIntent pi=PendingIntent.getBroadcast(this,1001,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));}catch(Exception ignored){}return;}if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,trigger,pi);else am.setExact(AlarmManager.RTC_WAKEUP,trigger,pi);}
-    @Override protected void onResume(){super.onResume();if(startMillis>0&&durationMillis>0&&Build.VERSION.SDK_INT>=31){AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);if(am.canScheduleExactAlarms())schedule(nextCycle());}}
+    void schedule(long next){
+        CycleAlarmReceiver.scheduleForTarget(this,next);
+    }
+    boolean fullScreenPromptShown=false;
+    boolean exactAlarmPromptShown=false;
+    @Override protected void onResume(){
+        super.onResume();
+        if(startMillis>0&&durationMillis>0){
+            AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
+            if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){
+                if(!exactAlarmPromptShown){
+                    exactAlarmPromptShown=true;
+                    new AlertDialog.Builder(this)
+                        .setTitle("السماح بالمنبّهات الدقيقة")
+                        .setMessage("حتى يصل منبّه موعد الدور في وقته، اسمح للتطبيق بصلاحية المنبّهات والتذكيرات.")
+                        .setPositiveButton("فتح الإعدادات",(d,w)->{
+                            try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}
+                        })
+                        .setNegativeButton("لاحقاً",null).show();
+                }
+            } else {
+                schedule(nextCycle());
+                askFullScreenPermissionIfNeeded();
+            }
+        }
+    }
+    void askFullScreenPermissionIfNeeded(){
+        if(Build.VERSION.SDK_INT>=34&&!fullScreenPromptShown){
+            fullScreenPromptShown=true;
+            NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+            if(!nm.canUseFullScreenIntent()){
+                new AlertDialog.Builder(this)
+                    .setTitle("السماح بشاشة المنبّه")
+                    .setMessage("لإظهار شاشة المنبّه تلقائياً فوق شاشة القفل، اسمح للتطبيق باستخدام إشعارات الشاشة الكاملة. إذا لم تسمح، سيظهر إشعار عادي ويمكن فتح شاشة المنبّه بالضغط عليه.")
+                    .setPositiveButton("فتح الإعدادات",(d,w)->{
+                        try{startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}
+                    })
+                    .setNegativeButton("لاحقاً",null).show();
+            }
+        }
+    }
     void askNotificationPermission(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},12);}
 }
