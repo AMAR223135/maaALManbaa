@@ -69,30 +69,21 @@ function calculateNextCycle(source = settings, now = new Date()) {
 function updateClockAndCycle() {
   const now = new Date();
   $('now').textContent = formatDate(now);
-  const nextCycle = calculateNextCycle(settings, now);
-  if (!nextCycle) {
-    $('nextTurn').textContent = '—';
-    $('previousTurn').textContent = '—';
+  const start = new Date(settings.start);
+  const span = durationMs();
+  if (!Number.isFinite(start.getTime()) || span <= 0) {
+    $('currentTurn').textContent = '—';
     $('cycleInfo').textContent = 'يرجى إدخال تاريخ بداية ومدة صحيحة';
     return;
   }
-
-  // The immediately preceding turn is exactly one cycle before the next turn.
-  const previousTurn = new Date(nextCycle.next.getTime() - nextCycle.span);
-  $('nextTurn').textContent = formatDate(nextCycle.next);
-  $('previousTurn').textContent = formatDate(previousTurn);
-
-  const remainingMs = Math.max(0, nextCycle.next.getTime() - now.getTime());
-  const remainingMinutes = Math.ceil(remainingMs / 60000);
-  const remainingDays = Math.floor(remainingMinutes / 1440);
-  const remainingHours = Math.floor((remainingMinutes % 1440) / 60);
-  const remainingMins = remainingMinutes % 60;
-  const remainingText = [
-    remainingDays ? `${remainingDays} يوم` : '',
-    remainingHours ? `${remainingHours} ساعة` : '',
-    `${remainingMins} دقيقة`,
-  ].filter(Boolean).join(' و ');
-  $('cycleInfo').textContent = `الموعد القادم بعد: ${remainingText}`;
+  const elapsed = now.getTime() - start.getTime();
+  const cycles = Math.floor(elapsed / span);
+  const turn = new Date(start.getTime() + cycles * span);
+  $('currentTurn').textContent = formatDate(turn);
+  const next = new Date(turn.getTime() + span);
+  $('cycleInfo').textContent = elapsed < 0
+    ? 'لم تبدأ الدورة بعد'
+    : `الدورة رقم ${cycles + 1} • الموعد التالي: ${formatDate(next)}`;
 }
 
 function setAlarmStatus(message) {
