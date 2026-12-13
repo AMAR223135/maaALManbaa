@@ -13,7 +13,6 @@
     .label{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}.now{font-size:22px;font-weight:700;color:var(--deep);direction:ltr;text-align:center}.result{background:linear-gradient(135deg,#087fbd,#075985);color:white;border:0;text-align:center;padding:22px 18px}.result .label{color:#d9f2ff}.result-value{font-size:24px;font-weight:700;direction:ltr;margin:8px 0}.sub{font-size:13px;color:#d9f2ff}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 8px;font-size:17px;text-align:center;color:var(--ink);background:#fbfdff;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #087fbd18}input[type=datetime-local]{font-size:15px;text-align:right;direction:ltr}.unit{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
     .actions{display:flex;gap:10px;margin-top:14px}button{border:0;border-radius:13px;padding:13px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white;flex:1}.secondary{background:var(--pale);color:var(--deep)}
-    .previous-card{background:#eef3f6;border:1px solid #e1e8ed;box-shadow:none;opacity:.88}.previous-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.previous-card .label{color:#84939c;margin:0}.previous-tag{font-size:11px;color:#9aa8b0;background:#e3eaee;border-radius:20px;padding:5px 9px}.previous-value{font-size:19px;font-weight:600;color:#91a0a9;direction:ltr;text-align:center;margin:11px 0 3px}.previous-hint{text-align:center;color:#a0adb4;font-size:11px;line-height:1.5}
     .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.setting-title{font-size:15px;font-weight:700}.setting-desc{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}.switch{position:relative;width:52px;height:30px;flex:none}.switch input{opacity:0;width:0;height:0}.track{position:absolute;inset:0;background:#cbd9e1;border-radius:20px;transition:.2s;cursor:pointer}.track:before{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s;box-shadow:0 1px 4px #0002}.switch input:checked+.track{background:var(--blue)}.switch input:checked+.track:before{transform:translateX(22px)}
     .status{font-size:12px;line-height:1.7;color:var(--deep);text-align:center;margin-top:10px;min-height:18px}.note{font-size:12px;line-height:1.7;color:var(--muted);text-align:center;margin:15px 8px}footer{text-align:center;color:#88a2b2;font-size:12px;margin-top:20px}
     @media(max-width:360px){.result-value{font-size:20px}.wrap{padding:14px 12px}}
@@ -33,18 +32,9 @@
   </section>
 
   <section class="card result">
-    <span class="label">الدور القادم</span>
-    <div class="result-value" id="nextTurn">—</div>
+    <span class="label">وقت الدور الحالي</span>
+    <div class="result-value" id="currentTurn">—</div>
     <div class="sub" id="cycleInfo">يتم تحديث الحساب تلقائياً</div>
-  </section>
-
-  <section class="card previous-card">
-    <div class="previous-head">
-      <span class="label">الدور السابق</span>
-      <span class="previous-tag">قبل الدور القادم مباشرة</span>
-    </div>
-    <div class="previous-value" id="previousTurn">—</div>
-    <div class="previous-hint">موعد الدورة الماضية، معروض بلون باهت للتمييز عن الموعد القادم</div>
   </section>
 
   <section class="card">

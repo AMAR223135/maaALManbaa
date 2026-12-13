@@ -1,0 +1,12 @@
+{
+  "appId": "dz.omardjaloul.alain",
+  "appName": "عين المقطع",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon",
+      "iconColor": "#087fbd"
+    }
+  }
+}
