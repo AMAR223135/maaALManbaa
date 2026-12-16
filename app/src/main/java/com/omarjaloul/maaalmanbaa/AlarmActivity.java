@@ -71,7 +71,7 @@ public class AlarmActivity extends Activity {
         TextView lead = label("بقي 15 دقيقة على موعد الدور", 18, Color.rgb(151, 222, 255), true);
         root.addView(lead, new LinearLayout.LayoutParams(-1, dp(52)));
         String date = targetTime > 0
-                ? new SimpleDateFormat("EEEE dd/MM/yyyy - hh:mm a", new Locale("ar")).format(new Date(targetTime))
+                ? new SimpleDateFormat("EEEE dd/MM/yyyy - hh:mm a", new Locale("fr")).format(new Date(targetTime))
                 : "موعد الدورة القادمة";
         TextView dateView = label(date, 17, Color.WHITE, false);
         root.addView(dateView, new LinearLayout.LayoutParams(-1, dp(64)));
