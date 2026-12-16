@@ -119,7 +119,7 @@ public class CycleAlarmReceiver extends BroadcastReceiver {
         screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent fullScreen = PendingIntent.getActivity(context, 2002, screen,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        String date = new SimpleDateFormat("EEEE dd/MM/yyyy - hh:mm a", new Locale(fr)).format(new Date(target));
+        String date = new SimpleDateFormat("EEEE dd/MM/yyyy - hh:mm a", new Locale("ar")).format(new Date(target));
         String title = snooze ? "تذكير مؤجل - عين المقطع" : "حان وقت الاستعداد للدور - عين المقطع";
         String message = (snooze ? "تم تأجيل التنبيه. " : "بقي 15 دقيقة على الدور القادم. ") + date;
 
