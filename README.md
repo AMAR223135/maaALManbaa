@@ -14,7 +14,7 @@
 
 ## 📱 تحميل التطبيق                                                                                                                                                            ---
 
-[📘 تحميل  التطبيق (APK)](https://github.com/AMAR223135/maaALManbaa/actions/runs/49907020277/artifacts/17049642081)
+[📘 تحميل  التطبيق (APK)](https://github.com/AMAR223135/maaALManbaa/actions/runs/49977979614/artifacts/17080998379)
 ### 📚 الأدلة والتعليمات
 [📘 دليل تثبيت التطبيق (PDF)](https://github.com/AMAR223135/maaALManbaa/releases/download/maalmakta/default.pdf)
 
